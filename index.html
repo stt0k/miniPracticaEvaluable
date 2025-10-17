@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini practica</title>
+    <script src="js/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+</head>
+<body>
+    <div class="flex flex-col justify-center items-center mb-5">
+        <h1 class="font-bold text-2xl">Practica de JQUERY</h1>
+        <select id="selectcursos" class="border"></select>
+    </div>
+ 
+    <div id="cajaAlumnos" class="flex flex-col items-center justify-center">
+
+    </div>
+    <ul id="listaalumnos" class="flex flex-col gap-4 items-center justify-center">
+
+    </ul>
+</body>
+<script>
+    let url = "https://apiejemplos.azurewebsites.net/"
+    $(document).ready(function() {
+        let request = "api/alumnos/cursos"
+        $.ajax({
+            url: url + request,
+            method: "GET",
+            dataType: "json",
+            success: function(data) {
+                var cursos = []
+                $.each(data, function(index, curso) {
+                    var curso = curso
+                    if (!cursos.includes(curso)) {
+                        cursos.push(curso)
+                        var option = $("<option>")
+                        option.val(curso)
+                        option.text(curso)
+                        $("#selectcursos").append(option)
+                    }
+                })
+            }
+        })
+
+        $("#selectcursos").change(function() {
+            var curso = $("#selectcursos").val()
+            let request = "api/alumnos/filtrarcurso/" + curso
+            $.ajax({
+                url: url + request,
+                method: "GET",
+                dataType: "json",
+                success: function(data) {
+                    console.log("Get alumnos realizados")
+                    var html = ""
+                    $.each(data, function(index, alumno) {
+                        var id = alumno.idAlumno
+                        var nombre = alumno.nombre
+                        var apellidos = alumno.apellidos
+                        var imagen = alumno.imagen
+                        html += "<li class='flex flex-col gap-2'>" + nombre + " " + apellidos + "<button class='botonalumnos bg-blue-500 rounded p-2 text-white hover:bg-blue-600 transition cursor-pointer' data-id='" + id + "' data-nombre='" + nombre + "' data-apellidos='" + apellidos + "' data-imagen='" + imagen + "'>Detalles</button>" + "</li>"
+                        console.log(id, nombre, apellidos,imagen)
+                    })
+                    $("#listaalumnos").html(html)
+                }
+            })
+        })
+
+        $(document).on("click", ".botonalumnos", function() {
+            var id = $(this).data("id")
+            let request = "api/alumnos/findalumno/" + id
+            console.log(id)
+            var html = ""
+            var nombre = $(this).data("nombre")
+            var apellidos = $(this).data("apellidos")
+            var imagen = $(this).data("imagen")
+
+            html += "<h1 class='font-bold text-xl'>" + nombre +" " + apellidos + "</h1>"
+            html += "<h1 class='font-bold'>IdAlumno: " + id + "</h1>"
+            html += "<img class='' src='"+ imagen +"'/>" 
+
+            $("#cajaAlumnos").html(html)
+                
+            
+        })
+    })
+</script>
+</html>
